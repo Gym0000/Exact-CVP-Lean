@@ -1,0 +1,101 @@
+import ExactCVP.ReleaseCachePriceShiftTest
+
+/-! # Kernel dependencies of the supporting lemmas and the physical images -/
+
+namespace CVPRelease.CachePrice
+
+#print axioms LayerCache.text
+#print axioms LayerCache.program
+#print axioms SpineRAM.text
+#print axioms SpineRAM.program
+#print axioms HotSetup.text
+#print axioms HotSetup.code
+#print axioms LayerCache.price
+#print axioms LayerCache.pricePoly
+#print axioms LayerCache.stepPoly
+#print axioms LayerCache.width
+#print axioms LayerCache.increment
+#print axioms LayerCache.next
+#print axioms SpineRAM.timeBound
+#print axioms SpineRAM.top
+#print axioms WindowStep.inputBits
+#print axioms GridFilter.fraction
+#print axioms rawAt
+
+#print axioms Sizes.mono
+#print axioms Raw.mono
+#print axioms clears
+#print axioms le_gram
+#print axioms le_fields
+#print axioms Sizes.residual
+#print axioms Sizes.pivot
+#print axioms Sizes.pairing
+#print axioms Sizes.before
+#print axioms Sizes.cacheBits
+#print axioms Sizes.price
+#print axioms increment_le
+#print axioms layer_next
+#print axioms layer_bits
+#print axioms top_le
+#print axioms top_bits
+#print axioms plan_top
+#print axioms code_end
+#print axioms address_le
+#print axioms time_le
+#print axioms Sizes.time
+#print axioms steps_le
+#print axioms Poly.input
+#print axioms Poly.const
+#print axioms Poly.add
+#print axioms Poly.mul
+#print axioms Poly.pow
+#print axioms Poly.scale
+#print axioms gram_poly
+#print axioms fields_poly
+#print axioms layerWidth_poly
+#print axioms layerSteps_poly
+#print axioms cursorBits_poly
+#print axioms layerFee_rate
+#print axioms layerRoom_rate
+#print axioms spineFee_rate
+#print axioms spineRoom_rate
+#print axioms Instance.widen
+#print axioms Instance.suffix
+#print axioms Canonical.inputBits
+#print axioms of_target
+#print axioms from_projection
+#print axioms Seed.widen
+#print axioms filtered_seed
+#print axioms rawAt_eq
+#print axioms Bill.prefix
+#print axioms placement
+#print axioms layer_of_execution
+#print axioms Call.bounds
+#print axioms Call.fits
+#print axioms stage_poly
+#print axioms stage_le
+#print axioms wire_le
+#print axioms computed_le
+#print axioms allowance_le
+#print axioms budget_rate
+#print axioms Resident.base
+#print axioms Resident.destination
+#print axioms Resident.quote
+#print axioms LayerRun.old
+#print axioms SpineRun.old
+#print axioms hotSize_le
+#print axioms finish_bits
+#print axioms side
+#print axioms Banks.keep
+#print axioms le_nextSize
+#print axioms SpineRun.next
+#print axioms single_poly
+#print axioms allowance_mono
+#print axioms visits_poly
+#print axioms batchBits_poly
+#print axioms Allocation.bound
+#print axioms Allocation.width
+#print axioms Boundary.empty_sizes
+#print axioms Boundary.rectangle
+
+end CVPRelease.CachePrice

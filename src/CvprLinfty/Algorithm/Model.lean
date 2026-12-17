@@ -1,0 +1,149 @@
+module
+
+public import CvprVendor.CostModel.RAMLemmas
+
+@[expose] public section
+
+
+/-!
+# The charged machine model for the infinity-SVP algorithm
+
+This module fixes the existing, deep-embedded `CvprFasterSVP.RAM` as the algorithm
+model. A program is finite instruction text, not an arbitrary Lean function or
+an opaque probability distribution with a chosen tick count. Integer arithmetic,
+indirect access and independent fair bits have exactly the costs defined there.
+
+This is a **log-cost sparse RAM**, not a claimed word-RAM refinement. Memory is
+the finite set of nonzero integer cells; writing zero erases a cell. Addresses
+and values contribute their bit lengths. Time and peak counters are semantic
+ghost metadata, not freely writable program registers. The fixed program text
+and program counter are not included in `space`. All algorithm data that must
+remain live (input, returned output, suspended lists, tables, counters, IDs,
+random buffers and temporaries) must be represented in `mem`. In particular an
+observation map below is not an instruction that computes its result for free.
+
+`RunSpec.seq` composes *execution intervals of the same program*, retaining its
+actual program counter and memory. It is not a program linker. The bounded-loop
+rule likewise analyzes actual bounded runs; it does not compile a Lean loop.
+External standard algorithms must supply real program text and correctness and
+resource certificates, such as `ProgramCertificate`, before use in the final
+algorithm. This module adds no oracle or arbitrary pure-computation primitive.
+-/
+
+noncomputable section
+
+namespace CvprLinfty.Algorithm
+
+abbrev Memory := ℕ →₀ ℤ
+abbrev Program := CvprFasterSVP.RAM.Program
+abbrev State := CvprFasterSVP.RAM.State
+abbrev Instr := CvprFasterSVP.RAM.Instr
+
+abbrev step := CvprFasterSVP.RAM.step
+abbrev run := CvprFasterSVP.RAM.run
+abbrev init := CvprFasterSVP.RAM.init
+abbrev space := CvprFasterSVP.RAM.space
+abbrev bits := CvprFasterSVP.RAM.bits
+abbrev addressBits := CvprFasterSVP.RAM.bitsN
+abbrev instructionCost := CvprFasterSVP.RAM.Instr.cost
+abbrev coin := CvprFasterSVP.RAM.coin
+
+theorem run_one (P : Program) (s : State) : run P 1 s = step P s := by
+  simp [CvprFasterSVP.RAM.run]
+
+theorem run_add (P : Program) (a b : ℕ) (s : State) :
+    run P (a + b) s = (run P a s).bind (run P b) :=
+  CvprFasterSVP.RAM.run_add P a b s
+
+namespace RunSpec
+
+end RunSpec
+
+theorem run_halted (P : Program) (fuel : ℕ) (s : State) (h : s.halted = true) :
+    run P fuel s = PMF.pure s := CvprFasterSVP.RAM.run_halted P fuel s h
+
+/-! ## Concrete writes, sparse allocation, erasure and fair-bit calls -/
+
+/-- Releasing a cell is the actual charged write of zero, not a ghost action. -/
+theorem update_zero_eq_erase (m : Memory) (address : ℕ) :
+    m.update address 0 = m.erase address := (Finsupp.erase_eq_update_zero m address).symm
+
+theorem space_erase_le (m : Memory) (address : ℕ) :
+    space (m.erase address) ≤ space m := by
+  classical
+  unfold space CvprFasterSVP.RAM.space Finsupp.sum
+  rw [Finsupp.support_erase]
+  calc
+    ∑ a ∈ m.support.erase address,
+        (CvprFasterSVP.RAM.bitsN a + CvprFasterSVP.RAM.bits ((m.erase address) a) + 1) =
+      ∑ a ∈ m.support.erase address,
+        (CvprFasterSVP.RAM.bitsN a + CvprFasterSVP.RAM.bits (m a) + 1) := by
+          apply Finset.sum_congr rfl
+          intro a ha
+          rw [Finsupp.erase_ne (Finset.mem_erase.mp ha).1]
+    _ ≤ ∑ a ∈ m.support,
+        (CvprFasterSVP.RAM.bitsN a + CvprFasterSVP.RAM.bits (m a) + 1) :=
+      Finset.sum_le_sum_of_subset_of_nonneg (Finset.erase_subset _ _) (by intros; omega)
+
+theorem space_update_zero_le (m : Memory) (address : ℕ) :
+    space (m.update address 0) ≤ space m := by
+  rw [update_zero_eq_erase]
+  exact space_erase_le m address
+
+/-- A write can add at most one charged address/value cell. The exact old cell
+is overwritten, so this bound is deliberately conservative. -/
+theorem space_update_le (m : Memory) (address : ℕ) (value : ℤ) :
+    space (m.update address value) ≤ space m + addressBits address + bits value + 1 := by
+  classical
+  by_cases hv : value = 0
+  · subst value
+    exact (space_update_zero_le m address).trans (by omega)
+  · have hsupport : (m.update address value).support =
+        insert address (m.support.erase address) := by
+      rw [Finsupp.support_update_ne_zero m address hv]
+      simp
+    have hsum : space (m.update address value) =
+        (addressBits address + bits value + 1) + space (m.erase address) := by
+      unfold space CvprFasterSVP.RAM.space Finsupp.sum
+      rw [hsupport, Finset.sum_insert (by simp), Finsupp.support_erase]
+      simp only [Finsupp.update_apply]
+      congr 1
+      apply Finset.sum_congr rfl
+      intro a ha
+      simp only [ite_eq_right (Finset.mem_erase.mp ha).1,
+        Finsupp.erase_ne (Finset.mem_erase.mp ha).1]
+    rw [hsum]
+    have h := space_erase_le m address
+    omega
+
+/-- Exact state reached by a constant write, including its instruction charge. -/
+def constState (s : State) (address : ℕ) (value : ℤ) : State :=
+  s.advance (1 + addressBits address + bits value) (s.pc + 1)
+    (s.mem.update address value) false
+
+theorem step_const (P : Program) (s : State) (address : ℕ) (value : ℤ)
+    (hrunning : s.halted = false) (hpc : P[s.pc]? = some (.const address value)) :
+    step P s = PMF.pure (constState s address value) := by
+  simp [CvprFasterSVP.RAM.step, hrunning, hpc, CvprFasterSVP.RAM.Instr.exec,
+    CvprFasterSVP.RAM.Instr.cost, constState]
+
+theorem step_halt (P : Program) (s : State)
+    (hrunning : s.halted = false) (hpc : P[s.pc]? = some .halt) :
+    step P s = PMF.pure (s.advance 1 s.pc s.mem true) := by
+  simp [CvprFasterSVP.RAM.step, hrunning, hpc, CvprFasterSVP.RAM.Instr.cost]
+
+/-- The exact state transformer for a non-random, non-halting instruction from
+the fixed instruction set. There is no argument for an arbitrary Lean function. -/
+def deterministicState (s : State) (i : Instr) : State :=
+  let next := i.exec s.pc s.mem
+  s.advance (instructionCost s.mem i) next.1 next.2 false
+
+theorem step_deterministic (P : Program) (s : State) (i : Instr)
+    (hrunning : s.halted = false) (hpc : P[s.pc]? = some i)
+    (hhalt : i ≠ .halt) (hrandom : ∀ address, i ≠ .randBit address) :
+    step P s = PMF.pure (deterministicState s i) := by
+  cases i <;> simp_all [step, CvprFasterSVP.RAM.step, deterministicState]
+
+/-! ## Observational output distributions -/
+
+end CvprLinfty.Algorithm

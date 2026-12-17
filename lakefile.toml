@@ -1,0 +1,91 @@
+name = "exact_cvp_lean"
+version = "0.1.0"
+defaultTargets = ["ReleaseTheorem12", "Theorem12Client"]
+moreLeanArgs = ["--tstack=131072"]
+
+[leanOptions]
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "CVPMachine"
+srcDir = "vendor/machine"
+
+[[lean_lib]]
+name = "CVPBase"
+srcDir = "vendor/base"
+
+[[lean_lib]]
+name = "FastersvpLean"
+srcDir = "vendor/linfty"
+
+[lean_lib.leanOptions]
+pp.unicode.fun = true
+maxSynthPendingDepth = 3
+
+[[lean_lib]]
+name = "LinftySVP"
+srcDir = "vendor/linfty"
+
+[lean_lib.leanOptions]
+pp.unicode.fun = true
+maxSynthPendingDepth = 3
+
+[[lean_lib]]
+name = "RSA"
+srcDir = "vendor/rsa"
+
+[lean_lib.leanOptions]
+maxSynthPendingDepth = 3
+
+[[lean_lib]]
+name = "CVP"
+srcDir = "vendor/cvp"
+
+[[lean_lib]]
+name = "CvprVendor"
+srcDir = "src"
+
+[[lean_lib]]
+name = "CvprLinfty"
+srcDir = "src"
+
+[[lean_lib]]
+name = "GDD"
+srcDir = "src"
+
+[[lean_lib]]
+name = "G2"
+srcDir = "src"
+
+[[lean_lib]]
+name = "ExactCVP"
+srcDir = "src"
+
+[lean_lib.leanOptions]
+warningAsError = true
+
+[[lean_lib]]
+name = "ReleaseSpec"
+srcDir = "src"
+
+[lean_lib.leanOptions]
+warningAsError = true
+
+[[lean_lib]]
+name = "ReleaseTheorem12"
+srcDir = "src"
+
+[lean_lib.leanOptions]
+warningAsError = true
+
+[[lean_lib]]
+name = "Theorem12Client"
+srcDir = "src"
+
+[lean_lib.leanOptions]
+warningAsError = true

@@ -1,0 +1,103 @@
+import ExactCVP.ReleaseHotSetupLaw
+import ExactCVP.ReleaseHotSetupBoundary
+
+/-! # Kernel dependencies of auxiliary results available to downstream callers -/
+
+namespace CVPRelease.HotSetup
+
+#print axioms stop_eq
+#print axioms finish_eq
+#print axioms order
+#print axioms split
+#print axioms Entry.low
+#print axioms Entry.source
+#print axioms Source.base_le
+#print axioms Source.low
+#print axioms Source.room_in
+#print axioms trim_sub
+#print axioms trim_mono
+#print axioms direct_ok
+#print axioms alloc_size
+#print axioms alloc_clean
+#print axioms Room.span
+#print axioms start_exact
+#print axioms target_exact
+#print axioms slots_exact
+#print axioms allocate_exact
+#print axioms Pointers.keep
+#print axioms span_exact
+#print axioms side_exact
+#print axioms cache_exact
+#print axioms head_size
+#print axioms head_clean
+#print axioms tail_size
+#print axioms tail_clean
+#print axioms size
+#print axioms code_length
+#print axioms sampled_length
+#print axioms seq_image
+#print axioms seq_size
+#print axioms finish_add
+#print axioms cache_width
+#print axioms mem_scratch
+#print axioms mem_writes
+#print axioms cursor_bounds
+#print axioms scratch_sub
+#print axioms ports_exact
+#print axioms movement_exact
+#print axioms head_exact
+#print axioms tape_sub
+#print axioms targets_sub
+#print axioms clear_sub
+#print axioms both_sub
+#print axioms tape_top
+#print axioms extra_sub
+#print axioms extra_frame
+#print axioms restore_sub
+#print axioms restore_frame
+#print axioms CachePair.keep
+#print axioms cache_regs
+#print axioms cursor_size
+#print axioms address_bound
+#print axioms unit_le
+#print axioms ticks_le
+#print axioms ticks_eq
+#print axioms fair_mem
+#print axioms exit_mem
+#print axioms Trace.pc
+#print axioms Trace.frame
+#print axioms Execution.fresh
+#print axioms Trace.front
+#print axioms Trace.prefix_bound
+#print axioms Trace.common
+#print axioms pair
+#print axioms raw_matrix
+#print axioms raw_vector
+#print axioms read_cache
+#print axioms side
+#print axioms gram
+#print axioms Output.tag
+#print axioms Output.tape
+#print axioms Output.shift_words
+#print axioms Output.original
+#print axioms Output.joint
+#print axioms Output.warm_clear
+#print axioms Output.inspect_eq
+#print axioms Rows.hot
+#print axioms grid_high
+#print axioms Returned.ratio
+#print axioms Returned.counters
+#print axioms Returned.hot
+#print axioms prelude_exact
+#print axioms walk
+#print axioms walk_via
+#print axioms Walk.reach
+#print axioms charge
+#print axioms Boundary.located
+#print axioms Boundary.fixture
+#print axioms ControllerExit.samples
+#print axioms ControllerExit.grids
+#print axioms Output.last
+#print axioms retain_instance
+
+end CVPRelease.HotSetup
